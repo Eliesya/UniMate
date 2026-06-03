@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Panduan Pelajar Baharu UniMAP untuk peta kampus, tips kehidupan, kalkulator bajet, FAQ dan chatbot.">
+  <meta name="theme-color" content="#1e3a8a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="UniMate">
+  <title>UniMate</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Leaflet Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+</head>
+<body>
+  <a href="#main-content" class="skip-link" data-i18n="skip_link">Langkau ke kandungan utama</a>
+
+  <!-- HEADER -->
+  <header class="header" role="banner">
+    <div class="header__left">
+      <button class="header__btn header__menu-btn" id="menuDrawerBtn" aria-label="Buka menu">
+        <i data-lucide="menu"></i>
+      </button>
+    </div>
+    <div class="header__center">
+      <img src="https://www.unimap.edu.my/images/headers/LogoUniMAP2017.png" alt="Logo UniMAP" class="header__logo">
+      <span class="header__title">UniMate</span>
+    </div>
+    <div class="header__right">
+      <button class="header__btn" aria-label="Carian global" id="globalSearchBtn">
+        <i data-lucide="search"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- SIDE DRAWER -->
+  <div class="drawer-overlay" id="drawerOverlay" hidden></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-label="Menu navigasi" hidden>
+    <div class="drawer__header">
+      <img src="https://www.unimap.edu.my/images/headers/LogoUniMAP2017.png" alt="Logo UniMAP" class="drawer__logo">
+      <span class="drawer__title">UniMate</span>
+      <button class="drawer__close" id="drawerCloseBtn" aria-label="Tutup menu">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+
+    <div class="drawer__user" id="drawerUser" hidden>
+      <i data-lucide="user-circle" class="drawer__user-icon"></i>
+      <span class="drawer__user-name" id="drawerUserName"></span>
+    </div>
+
+    <nav class="drawer__nav">
+      <button class="drawer__item" data-nav="menu">
+        <i data-lucide="grid-3x3"></i>
+        <span data-i18n="nav_menu">Menu Utama</span>
+      </button>
+      <button class="drawer__item" data-nav="peta">
+        <i data-lucide="map"></i>
+        <span data-i18n="nav_map">Peta Kampus</span>
+      </button>
+      <button class="drawer__item" data-nav="tips">
+        <i data-lucide="lightbulb"></i>
+        <span data-i18n="nav_tips">Tips Kehidupan</span>
+      </button>
+      <button class="drawer__item" data-nav="kemudahan">
+        <i data-lucide="building-2"></i>
+        <span data-i18n="nav_facilities">Kemudahan</span>
+      </button>
+      <button class="drawer__item" data-nav="kursus">
+        <i data-lucide="graduation-cap"></i>
+        <span data-i18n="nav_courses">Panduan Kursus</span>
+      </button>
+      <button class="drawer__item" data-nav="kewangan">
+        <i data-lucide="wallet"></i>
+        <span data-i18n="nav_finance">Tips Kewangan</span>
+      </button>
+      <button class="drawer__item" data-nav="faq">
+        <i data-lucide="help-circle"></i>
+        <span data-i18n="nav_faq">FAQ</span>
+      </button>
+      <button class="drawer__item" data-nav="chatbot">
+        <i data-lucide="message-square"></i>
+        <span data-i18n="nav_bot">UniMate</span>
+      </button>
+      <button class="drawer__item" data-nav="makanan">
+        <i data-lucide="coffee"></i>
+        <span data-i18n="food_title">Panduan Makanan</span>
+      </button>
+      <button class="drawer__item" data-nav="perkhidmatan">
+        <i data-lucide="phone"></i>
+        <span data-i18n="srv_title">Direktori Perkhidmatan</span>
+      </button>
+    </nav>
+
+    <div class="drawer__divider"></div>
+
+    <div class="drawer__settings">
+      <div class="drawer__setting">
+        <i data-lucide="moon" id="drawerDarkModeIcon"></i>
+        <span data-i18n="dark_mode">Mod Gelap</span>
+        <label class="toggle">
+          <input type="checkbox" id="drawerDarkModeCheck">
+          <span class="toggle__slider"></span>
+        </label>
+      </div>
+      <button class="drawer__setting drawer__setting--btn" id="drawerLangBtn">
+        <i data-lucide="globe"></i>
+        <span id="drawerLangLabel">English</span>
+      </button>
+      <button class="drawer__setting drawer__setting--btn" id="drawerLogoutBtn" hidden>
+        <i data-lucide="log-out" style="color: var(--danger);"></i>
+        <span data-i18n="btn_logout">Log Keluar</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- GLOBAL SEARCH OVERLAY -->
+  <div class="search-overlay" id="searchOverlay" role="search" aria-label="Carian global" hidden>
+    <div class="search-overlay__inner">
+      <div class="search-overlay__input-wrap">
+        <i data-lucide="search" class="search-overlay__icon"></i>
+        <input type="search" id="globalSearchInput" class="search-overlay__input" placeholder="Cari dalam semua bahagian..." data-i18n-placeholder="search_placeholder" aria-label="Cari dalam semua bahagian">
+      </div>
+      <button class="search-overlay__close" id="searchCloseBtn" aria-label="Tutup carian">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    <ul class="search-overlay__results" id="searchResults" role="listbox"></ul>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content" id="main-content" role="main">
+
+    <!-- HOME (Landing - shown only when not logged in) -->
+    <section id="home" class="section section--active" aria-label="Halaman utama">
+      <div class="hero">
+        <div class="hero__bg">
+          <div class="hero__blob hero__blob--1"></div>
+          <div class="hero__blob hero__blob--2"></div>
+          <div class="hero__blob hero__blob--3"></div>
+          <div class="hero__grid"></div>
+        </div>
+
+        <div class="hero__content">
+          <div class="hero__badge">
+            <i data-lucide="sparkles"></i>
+            <span data-i18n="hero_badge">Selamat Datang</span>
+          </div>
+
+          <h1 class="hero__title">
+            <span data-i18n="hero_title1">Panduan Pelajar</span><br>
+            <span class="hero__title--accent" data-i18n="hero_title2">AI Companion</span>
+          </h1>
+
+          <p class="hero__subtitle" data-i18n="hero_subtitle">Semua yang anda perlu tahu sebagai pelajar baharu, dalam satu aplikasi.</p>
+
+          <!-- Trust Stats -->
+          <div class="hero__stats">
+            <div class="hero__stat">
+              <span class="hero__stat-num">24/7</span>
+              <span class="hero__stat-label" data-i18n="hero_stat_support">Sokongan AI</span>
+            </div>
+            <div class="hero__stat">
+              <span class="hero__stat-num">5K+</span>
+              <span class="hero__stat-label" data-i18n="hero_stat_students">Pelajar</span>
+            </div>
+            <div class="hero__stat">
+              <span class="hero__stat-num">14</span>
+              <span class="hero__stat-label" data-i18n="hero_stat_faculties">Fakulti</span>
+            </div>
+          </div>
+
+          <!-- Primary CTAs -->
+          <div class="hero__cta">
+            <button class="btn btn--primary btn--cta btn--pulse" data-nav="chatbot">
+              <i data-lucide="bot"></i>
+              <span data-i18n="hero_try_ai">Cuba AI Assistant</span>
+            </button>
+            <button class="btn btn--outline btn--hero" data-nav="menu">
+              <i data-lucide="compass"></i>
+              <span data-i18n="btn_guest">Teroka sebagai Tetamu</span>
+            </button>
+          </div>
+
+          <!-- Secondary CTA -->
+          <button class="btn btn--ghost btn--hero-guest" data-nav="login">
+            <i data-lucide="log-in"></i>
+            <span data-i18n="btn_login">Log Masuk</span>
+          </button>
+
+          <!-- Register Link -->
+          <p class="hero__register">
+            <span data-i18n="hero_register_prompt">Sudah punya akun?</span>
+            <button class="hero__register-link" data-nav="daftar" data-i18n="btn_register_now">Daftar Sekarang</button>
+          </p>
+
+          <button class="btn btn--secondary btn--install" id="installBtn" hidden>
+            <i data-lucide="download"></i>
+            <span data-i18n="btn_install">Pasang Aplikasi</span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- DAFTAR (Register) -->
+    <section id="daftar" class="section" aria-label="Daftar akaun baharu">
+      <div class="section-header">
+        <button class="back-btn" data-nav="home" aria-label="Kembali">
+          <i data-lucide="arrow-left"></i>
+        </button>
+        <div>
+          <h2 class="section__title" data-i18n="reg_title">Daftar Akaun</h2>
+          <p class="section__desc" data-i18n="reg_desc">Cipta akaun anda untuk mula menggunakan panduan pelajar UniMAP</p>
+        </div>
+      </div>
+      <div class="auth-container">
+        <div class="auth-card">
+          <div class="auth-card__icon" style="margin-bottom: 16px;">
+            <i data-lucide="user-plus"></i>
+          </div>
+          <form id="registerForm" class="auth-form" novalidate>
+            <div class="form-group">
+              <label for="regName" data-i18n="reg_name">Nama Penuh</label>
+              <div class="input-wrap">
+                <i data-lucide="user" class="input-icon"></i>
+                <input type="text" id="regName" class="form-input form-input--icon" placeholder="Ahmad bin Ali" data-i18n-placeholder="reg_name_ph" required autocomplete="name">
+              </div>
+              <span class="form-error" id="regNameError" hidden></span>
+            </div>
+            <div class="form-group">
+              <label for="regEmail" data-i18n="reg_email">E-mel</label>
+              <div class="input-wrap">
+                <i data-lucide="mail" class="input-icon"></i>
+                <input type="email" id="regEmail" class="form-input form-input--icon" placeholder="ahmad@siswa.unimap.edu.my" data-i18n-placeholder="reg_email_ph" required autocomplete="email">
+              </div>
+              <span class="form-error" id="regEmailError" hidden></span>
+            </div>
+            <div class="form-group">
+              <label for="regPassword" data-i18n="reg_password">Kata Laluan</label>
+              <div class="input-wrap">
+                <i data-lucide="lock" class="input-icon"></i>
+                <input type="password" id="regPassword" class="form-input form-input--icon" placeholder="Minimum 6 aksara" data-i18n-placeholder="reg_password_ph" required minlength="6" autocomplete="new-password">
+                <button type="button" class="input-toggle-password" aria-label="Tunjukkan kata laluan">
+                  <i data-lucide="eye"></i>
+                </button>
+              </div>
+              <span class="form-error" id="regPasswordError" hidden></span>
+            </div>
+            <div class="form-group">
+              <label for="regConfirmPassword" data-i18n="reg_confirm">Sahkan Kata Laluan</label>
+              <div class="input-wrap">
+                <i data-lucide="lock" class="input-icon"></i>
+                <input type="password" id="regConfirmPassword" class="form-input form-input--icon" placeholder="Masukkan semula kata laluan" data-i18n-placeholder="reg_confirm_ph" required minlength="6" autocomplete="new-password">
+                <button type="button" class="input-toggle-password" aria-label="Tunjukkan kata laluan">
+                  <i data-lucide="eye"></i>
+                </button>
+              </div>
+              <span class="form-error" id="regConfirmPasswordError" hidden></span>
+            </div>
+            <button type="submit" class="btn btn--primary btn--full btn--auth-submit" id="registerBtn">
+              <i data-lucide="user-plus"></i>
+              <span data-i18n="btn_register">Daftar</span>
+            </button>
+          </form>
+          <div class="auth-footer">
+            <span data-i18n="reg_have_account">Sudah ada akaun?</span>
+            <button class="auth-link-btn" data-nav="login" data-i18n="btn_login">Log Masuk</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOGIN -->
+    <section id="login" class="section" aria-label="Log masuk ke akaun">
+      <div class="section-header">
+        <button class="back-btn" data-nav="home" aria-label="Kembali">
+          <i data-lucide="arrow-left"></i>
+        </button>
+        <div>
+          <h2 class="section__title" data-i18n="login_title">Log Masuk</h2>
+          <p class="section__desc" data-i18n="login_desc">Selamat kembali! Masukkan butiran anda untuk log masuk</p>
+        </div>
+      </div>
+      <div class="auth-container">
+        <div class="auth-card">
+          <div class="auth-card__icon" style="margin-bottom: 16px;">
+            <i data-lucide="log-in"></i>
+          </div>
+          <form id="loginForm" class="auth-form" novalidate>
+            <div class="form-group">
+              <label for="loginEmail" data-i18n="login_email">E-mel</label>
+              <div class="input-wrap">
+                <i data-lucide="mail" class="input-icon"></i>
+                <input type="email" id="loginEmail" class="form-input form-input--icon" placeholder="ahmad@siswa.unimap.edu.my" data-i18n-placeholder="login_email_ph" required autocomplete="email">
+              </div>
+              <span class="form-error" id="loginEmailError" hidden></span>
+            </div>
+            <div class="form-group">
+              <label for="loginPassword" data-i18n="login_password">Kata Laluan</label>
+              <div class="input-wrap">
+                <i data-lucide="lock" class="input-icon"></i>
+                <input type="password" id="loginPassword" class="form-input form-input--icon" placeholder="Masukkan kata laluan" data-i18n-placeholder="login_password_ph" required autocomplete="current-password">
+                <button type="button" class="input-toggle-password" aria-label="Tunjukkan kata laluan">
+                  <i data-lucide="eye"></i>
+                </button>
+              </div>
+              <span class="form-error" id="loginPasswordError" hidden></span>
+            </div>
+            <button type="submit" class="btn btn--primary btn--full btn--auth-submit" id="loginBtn">
+              <i data-lucide="log-in"></i>
+              <span data-i18n="btn_login_submit">Log Masuk</span>
+            </button>
+          </form>
+          <div class="auth-footer">
+            <span data-i18n="login_no_account">Belum ada akaun?</span>
+            <button class="auth-link-btn" data-nav="daftar" data-i18n="btn_register_now">Daftar Sekarang</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MENU -->
+    <section id="menu" class="section" aria-label="Menu utama">
+      <!-- Hero Welcome Section -->
+      <div class="menu-hero" id="menuHero">
+        <div class="menu-hero__bg">
+          <div class="menu-hero__blob menu-hero__blob--1"></div>
+          <div class="menu-hero__blob menu-hero__blob--2"></div>
+          <div class="menu-hero__blob menu-hero__blob--3"></div>
+        </div>
+        <div class="menu-hero__content">
+          <div class="menu-hero__badge" id="menuHeroBadge">
+            <i data-lucide="sparkles"></i>
+            <span data-i18n="menu_hero_badge">Panduan Pelajar</span>
+          </div>
+          <h1 class="menu-hero__greeting" id="menuHeroGreeting">Selamat Pagi!</h1>
+          <p class="menu-hero__subtitle" id="menuHeroSubtitle" data-i18n="menu_hero_subtitle">Apa yang anda ingin teroka hari ini?</p>
+        </div>
+        <div class="menu-hero__user" id="menuHeroUser" hidden>
+          <i data-lucide="user-circle"></i>
+          <span id="menuHeroUserName"></span>
+        </div>
+      </div>
+
+      <div id="guestBanner" class="guest-banner" hidden>
+        <i data-lucide="info"></i>
+        <span data-i18n="menu_guest">Daftar atau log masuk untuk pengalaman penuh.</span>
+        <button class="btn btn--small btn--ghost guest-banner__btn" data-nav="login" data-i18n="menu_guest_login">Log Masuk</button>
+      </div>
+
+      <!-- Menu Categories -->
+      <div class="menu-categories" id="menuCategories">
+
+        <!-- AI Assistant - Featured (Full Width) -->
+        <button class="menu-featured" data-nav="chatbot" style="animation-delay: 0ms;">
+          <div class="menu-featured__icon">
+            <i data-lucide="bot"></i>
+          </div>
+          <div class="menu-featured__content">
+            <span class="menu-featured__label" data-i18n="nav_bot">UniMate</span>
+            <span class="menu-featured__desc" data-i18n="menu_featured_chatbot_desc">Tanya apa-apa tentang kampus, fakulti, atau kehidupan di UniMAP</span>
+          </div>
+          <div class="menu-featured__arrow">
+            <i data-lucide="sparkles"></i>
+          </div>
+        </button>
+
+        <!-- Navigasi Category -->
+        <div class="menu-category">
+          <div class="menu-category__header">
+            <i data-lucide="compass"></i>
+            <span data-i18n="menu_cat_navigasi">Navigasi</span>
+          </div>
+          <div class="menu-category__grid">
+            <button class="menu-card" data-nav="peta" data-color="blue" data-desc="Lokasi & arah kolej">
+              <div class="menu-card__icon">
+                <i data-lucide="map"></i>
+              </div>
+              <span class="menu-card__label" data-i18n="nav_map">Peta Kampus</span>
+              <span class="menu-card__desc" data-i18n="menu_card_peta_desc">Lokasi & arah kolej</span>
+              <span class="menu-card__arrow"><i data-lucide="chevron-right"></i></span>
+            </button>
+            <button class="menu-card" data-nav="kursus" data-color="purple" data-desc="Fakulti & program">
+              <div class="menu-card__icon">
+                <i data-lucide="graduation-cap"></i>
+              </div>
+              <span class="menu-card__label" data-i18n="nav_courses">Panduan Kursus</span>
+              <span class="menu-card__desc" data-i18n="menu_card_kursus_desc">Fakulti & program</span>
+              <span class="menu-card__arrow"><i data-lucide="chevron-right"></i></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Kehidupan Category -->
+        <div class="menu-category">
+          <div class="menu-category__header">
+            <i data-lucide="heart"></i>
+            <span data-i18n="menu_cat_kehidupan">Kehidupan</span>
+          </div>
+          <div class="menu-category__grid">
+            <button class="menu-card" data-nav="tips" data-color="amber" data-desc="Panduan dari senior">
+              <div class="menu-card__icon">
+                <i data-lucide="lightbulb"></i>
+              </div>
+              <span class="menu-card__label" data-i18n="nav_tips">Tips Kehidupan</span>
+              <span class="menu-card__desc" data-i18n="menu_card_tips_desc">Panduan dari senior</span>
+              <span class="menu-card__arrow"><i data-lucide="chevron-right"></i></span>
+            </button>
+            <button class="menu-card" data-nav="kewangan" data-color="emerald" data-desc="Rancang bajet bulanan">
+              <div class="menu-card__icon">
+                <i data-lucide="wallet"></i>
+              </div>
+              <span class="menu-card__label" data-i18n="nav_finance">Tips Kewangan</span>
+              <span class="menu-card__desc" data-i18n="menu_card_kewangan_desc">Rancang bajet bulanan</span>
+              <span class="menu-card__arrow"><i data-lucide="chevron-right"></i></span>
+            </button>
+            <button class="menu-card" data-nav="makanan" data-color="orange" data-desc="Kedai & restoran">
+              <div class="menu-card__icon">
+                <i data-lucide="coffee"></i>
+              </div>
+              <span class="menu-card__label" data-i18n="food_title">Panduan Makanan</span>
+              <span class="menu-card__desc" data-i18n="menu_card_makanan_desc">Kedai & restoran</span>
+              <span class="menu-card__arrow"><i data-lucide="chevron-right"></i></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Pentadbiran Category -->
+        <div class="menu-category">
+          <div class="menu-category__header">
+            <i data-lucide="settings"></i>
+            <span data-i18n="menu_cat_pentadbiran">Pentadbiran</span>
+          </div>
+          <div class="menu-category__grid">
+            <button class="menu-card" data-nav="kemudahan" data-color="green" data-desc="Kolej, kantin, gym">
+              <div class="menu-card__icon">
+                <i data-lucide="building-2"></i>
+              </div>
+              <span class="menu-card__label" data-i18n="nav_facilities">Kemudahan</span>
+              <span class="menu-card__desc" data-i18n="menu_card_kemudahan_desc">Kolej, kantin, gym</span>
+              <span class="menu-card__arrow"><i data-lucide="chevron-right"></i></span>
+            </button>
+            <button class="menu-card" data-nav="faq" data-color="rose" data-desc="Soalan lazim">
+              <div class="menu-card__icon">
+                <i data-lucide="help-circle"></i>
+              </div>
+              <span class="menu-card__label" data-i18n="nav_faq">FAQ</span>
+              <span class="menu-card__desc" data-i18n="menu_card_faq_desc">Soalan lazim</span>
+              <span class="menu-card__arrow"><i data-lucide="chevron-right"></i></span>
+            </button>
+            <button class="menu-card" data-nav="perkhidmatan" data-color="cyan" data-desc="Nombor & contact">
+              <div class="menu-card__icon">
+                <i data-lucide="phone"></i>
+              </div>
+              <span class="menu-card__label" data-i18n="srv_title">Direktori Perkhidmatan</span>
+              <span class="menu-card__desc" data-i18n="menu_card_perkhidmatan_desc">Nombor & contact</span>
+              <span class="menu-card__arrow"><i data-lucide="chevron-right"></i></span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- PETA KAMPUS -->
+    <section id="peta" class="section" aria-label="Peta Kampus">
+      <div class="section-header">
+        <button class="back-btn" data-nav="menu" aria-label="Kembali">
+          <i data-lucide="arrow-left"></i>
+        </button>
+        <div>
+          <h2 class="section__title" data-i18n="map_title">Peta Kampus</h2>
+          <p class="section__desc" data-i18n="map_desc">Navigasi ke lokasi kampus, kolej kediaman & kemudahan UniMAP</p>
+        </div>
+      </div>
+
+      <div class="map-wrapper">
+        <!-- Leaflet Map Container -->
+        <div id="unimapMap" class="interactive-map" aria-label="Peta interaktif UniMAP" data-i18n-aria-label="map_interactive_label">
+          <div class="map-loading">
+            <div class="map-loading__spinner"></div>
+            <span data-i18n="map_loading">Loading map...</span>
+          </div>
+        </div>
+
+        <!-- Floating Map Controls -->
+        <div class="map-controls">
+          <button class="map-control-btn" id="mapZoomIn" aria-label="Zum masuk" title="Zum masuk" data-i18n-aria-label="map_zoom_in" data-i18n-title="map_zoom_in">
+            <i data-lucide="plus"></i>
+          </button>
+          <button class="map-control-btn" id="mapZoomOut" aria-label="Zum keluar" title="Zum keluar" data-i18n-aria-label="map_zoom_out" data-i18n-title="map_zoom_out">
+            <i data-lucide="minus"></i>
+          </button>
+          <button class="map-control-btn" id="mapLocateMe" aria-label="Cari lokasi saya" title="Lokasi saya" data-i18n-aria-label="map_locate_me" data-i18n-title="map_locate_me_short">
+            <i data-lucide="crosshair"></i>
+          </button>
+        </div>
+
+        <!-- Map Legend Overlay -->
+        <div class="map-legend">
+          <div class="map-legend__title">
+            <i data-lucide="map-pin"></i>
+            <span data-i18n="map_legend">Legend</span>
+          </div>
+          <div class="map-legend__items">
+            <div class="map-legend__item">
+              <span class="map-legend__marker map-legend__marker--college"></span>
+              <span data-i18n="map_colleges_title">Kolej</span>
+            </div>
+            <div class="map-legend__item">
+              <span class="map-legend__marker map-legend__marker--faculty"></span>
+              <span data-i18n="map_faculties_title">Fakulti</span>
+            </div>
+            <div class="map-legend__item">
+              <span class="map-legend__marker map-legend__marker--transport"></span>
+              <span data-i18n="map_transport_title">Transport</span>
+            </div>
+            <div class="map-legend__item">
+              <span class="map-legend__marker map-legend__marker--service"></span>
+              <span data-i18n="map_services_title">Perkhidmatan</span>
+            </div>
+            <div class="map-legend__item">
+              <span class="map-legend__marker map-legend__marker--important"></span>
+              <span data-i18n="map_important_title">Penting</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full Map Link -->
+      <div class="map-full-link">
+        <a href="https://maps.google.com/maps?q=Universiti%20Malaysia%20Perlis&t=&z=15&ie=UTF8&iwloc=&output=embed" target="_blank" rel="noopener noreferrer" class="btn btn--secondary">
+          <i data-lucide="external-link"></i>
+          <span data-i18n="btn_open_map">Buka Google Maps</span>
+        </a>
+      </div>
+
+      <!-- MAP TABS (Color-Coded) -->
+      <div class="map-tabs" role="tablist">
+        <button class="map-tab map-tab--active map-tab--kolej" data-map-tab="kolej" role="tab" aria-selected="true">
+          <i data-lucide="building-2"></i>
+          <span data-i18n="map_colleges_title">Kolej</span>
+          <span class="map-tab-badge">5</span>
+        </button>
+        <button class="map-tab map-tab--fakulti" data-map-tab="fakulti" role="tab" aria-selected="false">
+          <i data-lucide="graduation-cap"></i>
+          <span data-i18n="map_faculties_title">Fakulti</span>
+          <span class="map-tab-badge">7</span>
+        </button>
+        <button class="map-tab map-tab--transport" data-map-tab="transport" role="tab" aria-selected="false">
+          <i data-lucide="bus"></i>
+          <span data-i18n="map_transport_title">Transport</span>
+        </button>
+        <button class="map-tab map-tab--perkhidmatan" data-map-tab="perkhidmatan" role="tab" aria-selected="false">
+          <i data-lucide="shopping-bag"></i>
+          <span data-i18n="map_services_title">Perkhidmatan</span>
+          <span class="map-tab-badge">54</span>
+        </button>
+        <button class="map-tab map-tab--penting" data-map-tab="penting" role="tab" aria-selected="false">
+          <i data-lucide="map-pin"></i>
+          <span data-i18n="map_important_title">Penting</span>
+        </button>
+      </div>
+
+      <!-- TAB: KOLEJ -->
+      <div class="map-tab-content map-tab-content--active" id="map-tab-kolej" role="tabpanel">
+        <div class="subsection">
+          <p class="subsection__desc" data-i18n="map_colleges_desc">Pilih kolej untuk dapatkan arah</p>
+          
+          <div class="college-grid">
+            <button class="college-card" data-lat="6.649696532665508" data-lng="100.2565299168842">
+              <div class="college-card__header">
+                <div class="college-card__icon"><i data-lucide="building-2"></i></div>
+                <div class="college-card__badge">UniCITI Alam</div>
+              </div>
+              <div class="college-card__body">
+                <span class="college-card__name">UNICITI ALAM</span>
+                <div class="college-card__details">
+                  <div class="college-card__detail"><i data-lucide="map-pin"></i> Padang Besar, Perlis</div>
+                  <div class="college-card__detail"><i data-lucide="phone"></i> 04-945 6203</div>
+                  <div class="college-card__detail"><i data-lucide="clock"></i> <span data-i18n="map_college_hours_uniciti">Isnin hingga Jumaat (10am-6pm)<br>Sabtu dan Ahad (Tutup)</span></div>
+                </div>
+              </div>
+              <div class="college-card__action">
+                <i data-lucide="navigation"></i>
+                <span data-i18n="btn_get_directions">Dapatkan Arah</span>
+              </div>
+            </button>
+
+            <button class="college-card" data-lat="6.460277310792589" data-lng="100.3594837230623">
+              <div class="college-card__header">
+                <div class="college-card__icon"><i data-lucide="building-2"></i></div>
+                <div class="college-card__badge">PFI</div>
+              </div>
+              <div class="college-card__body">
+                <span class="college-card__name" data-i18n="map_college_pfi_name">Kolej Tuanku Tengku Fauziah</span>
+                <div class="college-card__details">
+                  <div class="college-card__detail"><i data-lucide="map-pin"></i> Arau, Perlis</div>
+                  <div class="college-card__detail"><i data-lucide="phone"></i> 04-987 1356</div>
+                  <div class="college-card__detail"><i data-lucide="clock"></i> <span data-i18n="map_college_hours_weekday">Isnin hingga Jumaat (8am-5pm)<br>Sabtu dan Ahad (Tutup)</span></div>
+                </div>
+              </div>
+              <div class="college-card__action">
+                <i data-lucide="navigation"></i>
+                <span data-i18n="btn_get_directions">Dapatkan Arah</span>
+              </div>
+            </button>
+
+            <button class="college-card" data-lat="6.33580959127563" data-lng="100.19098965655039">
+              <div class="college-card__header">
+                <div class="college-card__icon"><i data-lucide="building-2"></i></div>
+                <div class="college-card__badge">KSA</div>
+              </div>
+              <div class="college-card__body">
+                <span class="college-card__name" data-i18n="map_college_ksa_name">Kolej Simpang Ampat</span>
+                <div class="college-card__details">
+                  <div class="college-card__detail"><i data-lucide="map-pin"></i> Simpang Ampat, Perlis</div>
+                  <div class="college-card__detail"><i data-lucide="phone"></i> 04-987 1356</div>
+                  <div class="college-card__detail"><i data-lucide="clock"></i> <span data-i18n="map_college_hours_none">Operation Hour: -</span></div>
+                </div>
+              </div>
+              <div class="college-card__action">
+                <i data-lucide="navigation"></i>
+                <span data-i18n="btn_get_directions">Dapatkan Arah</span>
+              </div>
+            </button>
+
+            <button class="college-card" data-lat="6.459773872747256" data-lng="100.34447965549364">
+              <div class="college-card__header">
+                <div class="college-card__icon"><i data-lucide="building-2"></i></div>
+                <div class="college-card__badge">Bumita</div>
+              </div>
+              <div class="college-card__body">
+                <span class="college-card__name" data-i18n="map_college_bumita_name">Kolej Pauh Putra (Bumita)</span>
+                <div class="college-card__details">
+                  <div class="college-card__detail"><i data-lucide="map-pin"></i> Arau, Perlis</div>
+                  <div class="college-card__detail"><i data-lucide="phone"></i> 012-756 5582</div>
+                  <div class="college-card__detail"><i data-lucide="clock"></i> <span data-i18n="map_college_hours_bumita">Isnin hingga Jumaat (8am-4.30pm)<br>Sabtu dan Ahad (Tutup)</span></div>
+                </div>
+              </div>
+              <div class="college-card__action">
+                <i data-lucide="navigation"></i>
+                <span data-i18n="btn_get_directions">Dapatkan Arah</span>
+              </div>
+            </button>
+
+            <button class="college-card" data-lat="6.462609325405136" data-lng="100.16378012172419">
+              <div class="college-card__header">
+                <div class="college-card__icon"><i data-lucide="building-2"></i></div>
+                <div class="college-card__badge">TSAG</div>
+              </div>
+              <div class="college-card__body">
+                <span class="college-card__name" data-i18n="map_college_tsag_name">Kolej Wang Ulu</span>
+                <div class="college-card__details">
+                  <div class="college-card__detail"><i data-lucide="map-pin"></i> Kangar, Perlis</div>
+                  <div class="college-card__detail"><i data-lucide="phone"></i> 04-979 8800</div>
+                  <div class="college-card__detail"><i data-lucide="clock"></i> <span data-i18n="map_college_hours_none">Operation Hour: -</span></div>
+                </div>
+              </div>
+              <div class="college-card__action">
+                <i data-lucide="navigation"></i>
+                <span data-i18n="btn_get_directions">Dapatkan Arah</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: FAKULTI -->
+      <div class="map-tab-content" id="map-tab-fakulti" role="tabpanel">
+        <div class="subsection">
+          <p class="subsection__desc" data-i18n="map_faculties_desc">Semak lokasi fakulti anda di kampus mana</p>
+          <div class="faculty-grid">
+            <button class="faculty-card-mini" data-lat="6.649481847878008" data-lng="100.25652436546952">
+              <div class="faculty-card-mini__badge">UniCITI</div>
+              <span class="faculty-card-mini__name">FPK</span>
+              <span class="faculty-card-mini__full" data-i18n="map_fac_fpk_full">Perniagaan & Komunikasi</span>
+              <i data-lucide="navigation" class="faculty-card-mini__arrow"></i>
+            </button>
+            <button class="faculty-card-mini" data-lat="6.649681847878008" data-lng="100.25672436546952">
+              <div class="faculty-card-mini__badge">UniCITI</div>
+              <span class="faculty-card-mini__name">FKTK</span>
+              <span class="faculty-card-mini__full" data-i18n="map_fac_fktk_full">Kejuruteraan & Teknologi Kimia</span>
+              <i data-lucide="navigation" class="faculty-card-mini__arrow"></i>
+            </button>
+            <button class="faculty-card-mini" data-lat="6.459685835555602" data-lng="100.3443674155534">
+              <div class="faculty-card-mini__badge">Bumita</div>
+              <span class="faculty-card-mini__name">FKTM</span>
+              <span class="faculty-card-mini__full" data-i18n="map_fac_fktm_full">Kejuruteraan & Teknologi Mekanikal</span>
+              <i data-lucide="navigation" class="faculty-card-mini__arrow"></i>
+            </button>
+            <button class="faculty-card-mini" data-lat="6.459785835555602" data-lng="100.3444674155534">
+              <div class="faculty-card-mini__badge">Bumita</div>
+              <span class="faculty-card-mini__name">FKTe</span>
+              <span class="faculty-card-mini__full" data-i18n="map_fac_fkte_full">Kejuruteraan & Teknologi Elektrik</span>
+              <i data-lucide="navigation" class="faculty-card-mini__arrow"></i>
+            </button>
+            <button class="faculty-card-mini" data-lat="6.459979299382126" data-lng="100.35923584273512">
+              <div class="faculty-card-mini__badge">Tengku Fauziah (PFI)</div>
+              <span class="faculty-card-mini__name">FKTM</span>
+              <span class="faculty-card-mini__full" data-i18n="map_fac_fktm_full">Kejuruteraan & Teknologi Mekanikal</span>
+              <i data-lucide="navigation" class="faculty-card-mini__arrow"></i>
+            </button>
+            <button class="faculty-card-mini" data-lat="6.4600792993821265" data-lng="100.35933584273512">
+              <div class="faculty-card-mini__badge">Tengku Fauziah (PFI)</div>
+              <span class="faculty-card-mini__name">FKTe</span>
+              <span class="faculty-card-mini__full" data-i18n="map_fac_fkte_full">Kejuruteraan & Teknologi Elektrik</span>
+              <i data-lucide="navigation" class="faculty-card-mini__arrow"></i>
+            </button>
+            <button class="faculty-card-mini" data-lat="6.336028412797723" data-lng="100.19094976534025">
+              <div class="faculty-card-mini__badge">Simpang Empat</div>
+              <span class="faculty-card-mini__name">FKTA</span>
+              <span class="faculty-card-mini__full" data-i18n="map_fac_fkta_full">Kejuruteraan & Teknologi Awam</span>
+              <i data-lucide="navigation" class="faculty-card-mini__arrow"></i>
+            </button>
+          </div>
+          <p class="note" data-i18n="map_fac_note">💡 Tip: Setiap kampus disambung dengan bas percuma antara kampus.</p>
+        </div>
+      </div>
+
+      <!-- TAB: TRANSPORT -->
+      <div class="map-tab-content" id="map-tab-transport" role="tabpanel">
+        <div class="subsection">
+          <p class="subsection__desc" data-i18n="map_transport_desc">Lokasi perhentian bas shuttle antara kampus</p>
+          <div class="transport-list transport-list--college-routes">
+            <div class="transport-card" data-lat="6.649696532665508" data-lng="100.2565299168842">
+              <div class="transport-card__icon"><i data-lucide="bus"></i></div>
+              <div class="transport-card__content">
+                <span class="transport-card__route" data-i18n="map_bus_uniciti">Laluan Bas: UNICITI ALAM</span>
+                <span class="transport-card__desc" data-i18n="map_bus_uniciti_desc">Route ke kolej UniCITI Alam</span>
+              </div>
+            </div>
+            <div class="transport-card" data-lat="6.460277310792589" data-lng="100.3594837230623">
+              <div class="transport-card__icon"><i data-lucide="bus"></i></div>
+              <div class="transport-card__content">
+                <span class="transport-card__route" data-i18n="map_bus_pfi">Laluan Bas: Kolej Tuanku Tengku Fauziah</span>
+                <span class="transport-card__desc" data-i18n="map_bus_pfi_desc">Route ke Kolej Tuanku Tengku Fauziah (PFI)</span>
+              </div>
+            </div>
+            <div class="transport-card" data-lat="6.33580959127563" data-lng="100.19098965655039">
+              <div class="transport-card__icon"><i data-lucide="bus"></i></div>
+              <div class="transport-card__content">
+                <span class="transport-card__route" data-i18n="map_bus_ksa">Laluan Bas: Kolej Simpang Ampat</span>
+                <span class="transport-card__desc" data-i18n="map_bus_ksa_desc">Route ke Kolej Simpang Ampat</span>
+              </div>
+            </div>
+            <div class="transport-card" data-lat="6.459773872747256" data-lng="100.34447965549364">
+              <div class="transport-card__icon"><i data-lucide="bus"></i></div>
+              <div class="transport-card__content">
+                <span class="transport-card__route" data-i18n="map_bus_bumita">Laluan Bas: Kolej Pauh Putra (Bumita)</span>
+                <span class="transport-card__desc" data-i18n="map_bus_bumita_desc">Route ke Kolej Pauh Putra (Bumita)</span>
+              </div>
+            </div>
+            <div class="transport-card" data-lat="6.462609325405136" data-lng="100.16378012172419">
+              <div class="transport-card__icon"><i data-lucide="bus"></i></div>
+              <div class="transport-card__content">
+                <span class="transport-card__route" data-i18n="map_bus_tsag">Laluan Bas: Kolej Wang Ulu</span>
+                <span class="transport-card__desc" data-i18n="map_bus_tsag_desc">Route ke Kolej Wang Ulu</span>
+              </div>
+            </div>
+          </div>
+          <div class="transport-list">
+            <div class="transport-card">
+              <div class="transport-card__icon"><i data-lucide="bus"></i></div>
+              <div class="transport-card__content">
+                <span class="transport-card__route" data-i18n="map_bus_pp_pauh">Pauh Putra → Hentian Utama</span>
+                <span class="transport-card__desc" data-i18n="map_bus_pp_pauh_desc">Bas ulang-alik ke Kangar & UniCiti</span>
+              </div>
+            </div>
+            <div class="transport-card">
+              <div class="transport-card__icon"><i data-lucide="bus"></i></div>
+              <div class="transport-card__content">
+                <span class="transport-card__route" data-i18n="map_bus_pp_jejawi">Pauh Putra → Jejawi</span>
+                <span class="transport-card__desc" data-i18n="map_bus_pp_jejawi_desc">Bas ke kompleks makmal FTKEE</span>
+              </div>
+            </div>
+            <div class="transport-card">
+              <div class="transport-card__icon"><i data-lucide="bus"></i></div>
+              <div class="transport-card__content">
+                <span class="transport-card__route" data-i18n="map_bus_uniciti">UniCITI Alam → Pauh Putra</span>
+                <span class="transport-card__desc" data-i18n="map_bus_uniciti_desc">Bas untuk students FPK & FKC</span>
+              </div>
+            </div>
+          </div>
+          <div class="info-card info-card--compact">
+            <i data-lucide="clock" class="info-card__icon"></i>
+            <p data-i18n="map_bus_schedule">Jadual bas: 7:00 pagi hingga 10:00 malam (Setiap 30 hingga 60 minit)</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: PERKHIDMATAN -->
+      <div class="map-tab-content" id="map-tab-perkhidmatan" role="tabpanel">
+        <div class="subsection">
+          <p class="subsection__desc" data-i18n="map_services_desc">Kedai & perkhidmatan penting berdekatan kampus</p>
+          <div class="practical-services" id="practicalServices"></div>
+        </div>
+      </div>
+
+      <!-- TAB: PENTING -->
+      <div class="map-tab-content" id="map-tab-penting" role="tabpanel">
+        <!-- REGISTRATION VENUE -->
+        <div class="subsection subsection--highlight">
+          <h3 class="subsection__title" data-i18n="map_venue_title">Dewan Tuanku Canselor (DTC)</h3>
+          <p class="subsection__desc" data-i18n="map_venue_desc">Lokasi pendaftaran & orientasi pelajar baharu</p>
+          <div class="venue-card" data-lat="6.458257193399896" data-lng="100.35822569629015">
+            <div class="venue-card__icon"><i data-lucide="map-pin"></i></div>
+            <div class="venue-card__content">
+              <span class="venue-card__name" data-i18n="map_venue_name">Dewan Tuanku Canselor (DTC) UniMAP</span>
+              <span class="venue-card__location" data-i18n="map_venue_location">Kampus Pauh Putra, Arau</span>
+            </div>
+            <i data-lucide="navigation" class="venue-card__arrow"></i>
+          </div>
+          <p class="note note--highlight" data-i18n="map_venue_tip">📍 Tempat Minggu Orientasi & Pendaftaran dijalankan</p>
+        </div>
+
+        <!-- SECURITY -->
+        <div class="subsection">
+          <h3 class="subsection__title" data-i18n="map_security_title">Keselamatan & Kecemasan</h3>
+          <p class="subsection__desc" data-i18n="map_security_desc">Nombor penting untuk keselamatan anda</p>
+          <div class="emergency-grid">
+            <a class="emergency-card" href="tel:049414417">
+              <div class="emergency-card__icon"><i data-lucide="shield"></i></div>
+              <span class="emergency-card__name" data-i18n="map_security_guard">Jabatan Keselamatan UniMAP</span>
+              <span class="emergency-card__number">📞 04 941 4417</span>
+              <span class="emergency-card__hours" data-i18n="map_security_hours">8.10 pagi hingga 5.10 petang (kecuali cuti umum)</span>
+              <i data-lucide="phone-call" class="emergency-card__arrow"></i>
+            </a>
+            <a class="emergency-card" href="tel:049414466">
+              <div class="emergency-card__icon"><i data-lucide="stethoscope"></i></div>
+              <span class="emergency-card__name" data-i18n="map_emergency_title">Pusat Kesihatan Universiti (UniMAP)</span>
+              <span class="emergency-card__number">📞 04-941 4466</span>
+              <span class="emergency-card__hours" data-i18n="map_clinic_hours">8 pagi hingga 5 petang (kecuali cuti umum)</span>
+              <i data-lucide="phone-call" class="emergency-card__arrow"></i>
+            </a>
+          </div>
+          <div class="info-card info-card--compact">
+            <i data-lucide="alert-triangle" class="info-card__icon"></i>
+            <p data-i18n="map_after_hours_emergency">Untuk kecemasan di luar waktu pejabat → Hospital Tuanku Fauziah, Kangar</p>
+          </div>
+        </div>
+
+        <!-- PARKING -->
+        <div class="subsection">
+          <h3 class="subsection__title" data-i18n="map_parking_title">Maklumat Parkir</h3>
+          <p class="subsection__desc" data-i18n="map_parking_desc">Peraturan & kawasan parking untuk pelajar</p>
+          <div class="rules-list">
+            <div class="rule-item">
+              <i data-lucide="x-circle" class="rule-item__icon rule-item__icon--danger"></i>
+              <span data-i18n="map_parking_rule1">Tahun 1: Tidak dibenarkan bawa kenderaan sendiri</span>
+            </div>
+            <div class="rule-item">
+              <i data-lucide="check-circle" class="rule-item__icon rule-item__icon--success"></i>
+              <span data-i18n="map_parking_rule2">Tahun 2+: Perlu daftar & dapat pelekat parking</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIPS -->
+    <section id="tips" class="section" aria-label="Tips Kehidupan">
+      <div class="section-header">
+        <button class="back-btn" data-nav="menu" aria-label="Kembali">
+          <i data-lucide="arrow-left"></i>
+        </button>
+        <div>
+          <h2 class="section__title" data-i18n="tips_title">Tips Kehidupan (Pelajar Baharu)</h2>
+          <p class="section__desc" data-i18n="tips_desc">Panduan berguna dari senior untuk pengalaman terbaik di UniMAP</p>
+        </div>
+      </div>
+
+      <div class="tips-grid">
+        <button class="tip-card" data-tip="study" data-color="blue">
+          <i data-lucide="book-open"></i>
+          <span data-i18n="tips_cat_academic">Akademik</span>
+        </button>
+        <button class="tip-card" data-tip="life" data-color="green">
+          <i data-lucide="home"></i>
+          <span data-i18n="tips_cat_life">Kehidupan</span>
+        </button>
+        <button class="tip-card" data-tip="money" data-color="amber">
+          <i data-lucide="piggy-bank"></i>
+          <span data-i18n="tips_cat_finance">Kewangan</span>
+        </button>
+        <button class="tip-card" data-tip="social" data-color="purple">
+          <i data-lucide="users"></i>
+          <span data-i18n="tips_cat_social">Sosial</span>
+        </button>
+      </div>
+
+      <div id="tipContent" class="tip-content" aria-live="polite" hidden>
+        <div class="skeleton skeleton-block" style="margin-bottom:12px;border-radius:8px;"></div>
+        <div class="skeleton skeleton-text"></div>
+        <div class="skeleton skeleton-text skeleton-text--short"></div>
+      </div>
+    </section>
+
+    <!-- KEMUDAHAN -->
+    <section id="kemudahan" class="section" aria-label="Kemudahan Kampus">
+      <div class="section-header">
+        <button class="back-btn" data-nav="menu" aria-label="Kembali">
+          <i data-lucide="arrow-left"></i>
+        </button>
+        <div>
+          <h2 class="section__title" data-i18n="fac_title">Kemudahan</h2>
+          <p class="section__desc" data-i18n="fac_desc">Terokai lokasi kemudahan penting di sekitar kampus UniMAP</p>
+        </div>
+      </div>
+
+      <!-- KAMPUS 1: UniCITI Alam -->
+      <div class="fac-accordion">
+        <button class="fac-accordion__header" aria-expanded="false">
+          <div class="fac-accordion__icon"><i data-lucide="map-pin"></i></div>
+          <span class="fac-accordion__title" data-i18n="fac_campus1_title">Kampus UniCITI Alam</span>
+          <i data-lucide="chevron-down" class="fac-accordion__chevron"></i>
+        </button>
+        <div class="fac-accordion__content" hidden>
+          <p class="fac-accordion__subtitle" data-i18n="fac_campus1_subtitle">Hab utama bagi program teknologi dan pengurusan (Sungai Chuchuh, Padang Besar)</p>
+          <ul class="fac-accordion__list">
+            <li class="fac-accordion__item">
+              <span class="fac-accordion__item-label" data-i18n="fac_campus1_faculties">Fakulti Baru</span>
+              <span class="fac-accordion__item-desc" data-i18n="fac_campus1_faculties_desc">Menempatkan sepenuhnya Fakulti Perniagaan & Komunikasi (FPK) serta Fakulti Teknologi Kejuruteraan</span>
+            </li>
+            <li class="fac-accordion__item">
+              <span class="fac-accordion__item-label" data-i18n="fac_campus1_academic">Akademik</span>
+              <span class="fac-accordion__item-desc" data-i18n="fac_campus1_academic_desc">Pejabat pentadbiran FPK, bilik kuliah moden, dan makmal teknologi</span>
+            </li>
+            <li class="fac-accordion__item">
+              <span class="fac-accordion__item-label" data-i18n="fac_campus1_residence">Kediaman</span>
+              <span class="fac-accordion__item-desc" data-i18n="fac_campus1_residence_desc">Kolej Kediaman UniCITI Alam (Apartmen pelajar dengan kemudahan kedai dan kafeteria di bawahnya)</span>
+            </li>
+            <li class="fac-accordion__item">
+              <span class="fac-accordion__item-label" data-i18n="fac_campus1_social">Kemudahan Sosial</span>
+              <span class="fac-accordion__item-desc" data-i18n="fac_campus1_social_desc">Pusat perniagaan, gimnasium mini, dan kawasan aktiviti pelajar</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- KAMPUS 2: Pauh Putra -->
+      <div class="fac-accordion">
+        <button class="fac-accordion__header" aria-expanded="false">
+          <div class="fac-accordion__icon"><i data-lucide="building-2"></i></div>
+          <span class="fac-accordion__title" data-i18n="fac_campus2_title">Kampus Alam Pauh Putra</span>
+          <i data-lucide="chevron-down" class="fac-accordion__chevron"></i>
+        </button>
+        <div class="fac-accordion__content" hidden>
+          <p class="fac-accordion__subtitle" data-i18n="fac_campus2_subtitle">Pusat pentadbiran dan teknikal terbesar (Kampus Induk, Arau)</p>
+          <ul class="fac-accordion__list">
+            <li class="fac-accordion__item">
+              <span class="fac-accordion__item-label" data-i18n="fac_campus2_admin">Pentadbiran & Rujukan</span>
+              <span class="fac-accordion__item-desc" data-i18n="fac_campus2_admin_desc">Bangunan Canselori dan Perpustakaan Tuanku Syed Faizuddin Putra (PTSFP)</span>
+            </li>
+            <li class="fac-accordion__item">
+              <span class="fac-accordion__item-label" data-i18n="fac_campus2_sports">Sukan</span>
+              <span class="fac-accordion__item-desc" data-i18n="fac_campus2_sports_desc">Stadium Syed Sirajuddin Areeb Putra, gelanggang skuasy, tenis, dan padang woodball</span>
+            </li>
+            <li class="fac-accordion__item">
+              <span class="fac-accordion__item-label" data-i18n="fac_campus2_academic">Akademik</span>
+              <span class="fac-accordion__item-desc" data-i18n="fac_campus2_academic_desc">Fakulti-fakulti Kejuruteraan, Pusat Kejuruteraan, dan Kompleks Dewan Ilmu</span>
+            </li>
+            <li class="fac-accordion__item">
+              <span class="fac-accordion__item-label" data-i18n="fac_campus2_residence">Kediaman</span>
+              <span class="fac-accordion__item-desc" data-i18n="fac_campus2_residence_desc">Kolej Kediaman Bumita dan PFI</span>
+            </li>
+            <li class="fac-accordion__item">
+              <span class="fac-accordion__item-label" data-i18n="fac_campus2_health">Kesihatan</span>
+              <span class="fac-accordion__item-desc" data-i18n="fac_campus2_health_desc">Pusat Kesihatan Universiti (Klinik Kampus)</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- KAMPUS 3: Jejawi & Kangar -->
+      <div class="fac-accordion">
+        <button class="fac-accordion__header" aria-expanded="false">
+          <div class="fac-accordion__icon"><i data-lucide="flask-conical"></i></div>
+          <span class="fac-accordion__title" data-i18n="fac_campus3_title">Kampus Jejawi & Kangar</span>
+          <i data-lucide="chevron-down" class="fac-accordion__chevron"></i>
+        </button>
+        <div class="fac-accordion__content" hidden>
+          <ul class="fac-accordion__list">
+            <li class="fac-accordion__item">
+              <span class="fac-accordion__item-label" data-i18n="fac_campus3_jejawi">Jejawi</span>
+              <span class="fac-accordion__item-desc" data-i18n="fac_campus3_jejawi_desc">Kompleks Jejawi 1, 2, & 3 yang memfokuskan kepada makmal-makmal kejuruteraan dan teknikal</span>
+            </li>
+            <li class="fac-accordion__item">
+              <span class="fac-accordion__item-label" data-i18n="fac_campus3_kangar">Kangar</span>
+              <span class="fac-accordion__item-desc" data-i18n="fac_campus3_kangar_desc">Pusat Kebudayaan UniMAP (dahulunya FPK juga berada di kawasan sekitar Kangar, namun kini telah berpindah ke UniCITI)</span>
+            </li>
+            <li class="fac-accordion__item">
+              <span class="fac-accordion__item-label" data-i18n="fac_campus3_residence">Kediaman</span>
+              <span class="fac-accordion__item-desc" data-i18n="fac_campus3_residence_desc">Kolej Kediaman Tan Sri Aishah Ghani (Wang Ulu) dan Kolej Kediaman Tun Abdullah Ahmad Badawi (Simpang Empat)</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- KAMPUS 4: Pengangkutan -->
+      <div class="fac-accordion">
+        <button class="fac-accordion__header" aria-expanded="false">
+          <div class="fac-accordion__icon"><i data-lucide="bus"></i></div>
+          <span class="fac-accordion__title" data-i18n="fac_campus4_title">Sistem Pengangkutan (Mobiliti)</span>
+          <i data-lucide="chevron-down" class="fac-accordion__chevron"></i>
+        </button>
+        <div class="fac-accordion__content" hidden>
+          <ul class="fac-accordion__list">
+            <li class="fac-accordion__item">
+              <span class="fac-accordion__item-label" data-i18n="fac_campus4_bus">Bas Perantara</span>
+              <span class="fac-accordion__item-desc" data-i18n="fac_campus4_bus_desc">Menghubungkan terus Kampus UniCITI Alam (FPK) dengan Kampus Pauh Putra dan Jejawi setiap hari mengikut jadual kuliah</span>
+            </li>
+            <li class="fac-accordion__item">
+              <span class="fac-accordion__item-label" data-i18n="fac_campus4_bike">U-Sikal</span>
+              <span class="fac-accordion__item-desc" data-i18n="fac_campus4_bike_desc">Stesen basikal di dalam Kampus Pauh Putra untuk memudahkan pergerakan antara fakulti dan kolej</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- KATEGORI: Pembelajaran & Penyelidikan -->
+      <div class="fac-accordion">
+        <button class="fac-accordion__header" aria-expanded="false">
+          <div class="fac-accordion__icon"><i data-lucide="graduation-cap"></i></div>
+          <span class="fac-accordion__title" data-i18n="fac_cat_learning">Kemudahan Pembelajaran & Penyelidikan</span>
+          <i data-lucide="chevron-down" class="fac-accordion__chevron"></i>
+        </button>
+        <div class="fac-accordion__content" hidden>
+          <ul class="fac-accordion__list">
+            <li class="fac-accordion__item">
+              <span class="fac-accordion__item-label" data-i18n="fac_learn_halls">Dewan/Bilik Kuliah</span>
+              <span class="fac-accordion__item-desc" data-i18n="fac_learn_halls_desc">Dewan kuliah, bilik kuliah dan dewan peperiksaan</span>
+            </li>
+            <li class="fac-accordion__item">
+              <span class="fac-accordion__item-label" data-i18n="fac_learn_lib">Perpustakaan PTSFP</span>
+              <span class="fac-accordion__item-desc" data-i18n="fac_learn_lib_desc">Perpustakaan Tuanku Syed Faizuddin Putra (PTSFP)</span>
+            </li>
+            <li class="fac-accordion__item">
+              <span class="fac-accordion__item-label" data-i18n="fac_learn_labs">Makmal</span>
+              <span class="fac-accordion__item-desc" data-i18n="fac_learn_labs_desc">Makmal pengajaran dan penyelidikan yang khusus</span>
+            </li>
+            <li class="fac-accordion__item">
+              <span class="fac-accordion__item-label" data-i18n="fac_learn_factory">Teaching Factory</span>
+              <span class="fac-accordion__item-desc" data-i18n="fac_learn_factory_desc">Pusat kejuruteraan dan kilang mengajar (teaching factory)</span>
+            </li>
+            <li class="fac-accordion__item">
+              <span class="fac-accordion__item-label" data-i18n="fac_learn_heart">Terapi A-HEART</span>
+              <span class="fac-accordion__item-desc" data-i18n="fac_learn_heart_desc">Kemudahan terapi A-HEART untuk anak-anak autistik</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- KATEGORI: Penginapan & Kehidupan -->
+      <div class="fac-accordion">
+        <button class="fac-accordion__header" aria-expanded="false">
+          <div class="fac-accordion__icon"><i data-lucide="home"></i></div>
+          <span class="fac-accordion__title" data-i18n="fac_cat_living">Penginapan & Kehidupan Pelajar</span>
+          <i data-lucide="chevron-down" class="fac-accordion__chevron"></i>
+        </button>
+        <div class="fac-accordion__content" hidden>
+          <ul class="fac-accordion__list">
+            <li class="fac-accordion__item">
+              <span class="fac-accordion__item-label" data-i18n="fac_live_college">Kolej Kediaman</span>
+              <span class="fac-accordion__item-desc" data-i18n="fac_live_college_desc">Kolej kediaman pelajar di semua kampus</span>
+            </li>
+            <li class="fac-accordion__item">
+              <span class="fac-accordion__item-label" data-i18n="fac_live_cafeteria">Kafeteria/Pusat Pelajar</span>
+              <span class="fac-accordion__item-desc" data-i18n="fac_live_cafeteria_desc">Kafeteria dan pusat pelajar untuk makan dan aktiviti</span>
+            </li>
+            <li class="fac-accordion__item">
+              <span class="fac-accordion__item-label" data-i18n="fac_live_clinic">Klinik Kesihatan</span>
+              <span class="fac-accordion__item-desc" data-i18n="fac_live_clinic_desc">Klinik kesihatan dan perkhidmatan perubatan</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- KATEGORI: Pengangkutan & Infrastruktur -->
+      <div class="fac-accordion">
+        <button class="fac-accordion__header" aria-expanded="false">
+          <div class="fac-accordion__icon"><i data-lucide="wifi"></i></div>
+          <span class="fac-accordion__title" data-i18n="fac_cat_transport">Pengangkutan & Infrastruktur</span>
+          <i data-lucide="chevron-down" class="fac-accordion__chevron"></i>
+        </button>
+        <div class="fac-accordion__content" hidden>
+          <ul class="fac-accordion__list">
+            <li class="fac-accordion__item">
+              <span class="fac-accordion__item-label" data-i18n="fac_trans_bus">Bas UniMAP</span>
+              <span class="fac-accordion__item-desc" data-i18n="fac_trans_bus_desc">Sistem bas UniMAP (dilengkapi Wi-Fi) untuk pergerakan antara kampus (Pauh Putra, Sungai Chuchuh, Kangar, Jejawi)</span>
+            </li>
+            <li class="fac-accordion__item">
+              <span class="fac-accordion__item-label" data-i18n="fac_trans_bike">U-Sikal</span>
+              <span class="fac-accordion__item-desc" data-i18n="fac_trans_bike_desc">Projek U-Sikal (kemudahan basikal) di Kampus Alam Pauh Putra</span>
+            </li>
+            <li class="fac-accordion__item">
+              <span class="fac-accordion__item-label" data-i18n="fac_trans_ict">ICT & Internet</span>
+              <span class="fac-accordion__item-desc" data-i18n="fac_trans_ict_desc">Perkhidmatan ICT dan capaian internet yang lancar</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- KATEGORI: Sukan & Rekreasi -->
+      <div class="fac-accordion">
+        <button class="fac-accordion__header" aria-expanded="false">
+          <div class="fac-accordion__icon"><i data-lucide="dumbbell"></i></div>
+          <span class="fac-accordion__title" data-i18n="fac_cat_sports">Pusat Sukan & Rekreasi</span>
+          <i data-lucide="chevron-down" class="fac-accordion__chevron"></i>
+        </button>
+        <div class="fac-accordion__content" hidden>
+          <ul class="fac-accordion__list">
+            <li class="fac-accordion__item">
+              <span class="fac-accordion__item-label" data-i18n="fac_sports_gym">Gimnasium</span>
+              <span class="fac-accordion__item-desc" data-i18n="fac_sports_gym_desc">Gimnasium untuk senaman dan kecergasan</span>
+            </li>
+            <li class="fac-accordion__item">
+              <span class="fac-accordion__item-label" data-i18n="fac_sports_field">Padang & Trek</span>
+              <span class="fac-accordion__item-desc" data-i18n="fac_sports_field_desc">Padang bola sepak dan trek olahraga</span>
+            </li>
+            <li class="fac-accordion__item">
+              <span class="fac-accordion__item-label" data-i18n="fac_sports_courts">Gelanggang Permainan</span>
+              <span class="fac-accordion__item-desc" data-i18n="fac_sports_courts_desc">Bola tampar, bola jaring, tenis, skuasy, bola baling, petanque, bola keranjang, dan sepak takraw</span>
+            </li>
+            <li class="fac-accordion__item">
+              <span class="fac-accordion__item-label" data-i18n="fac_sports_woodball">Padang Woodball</span>
+              <span class="fac-accordion__item-desc" data-i18n="fac_sports_woodball_desc">Padang woodball untuk aktiviti sukan luar</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="note" data-i18n="fac_note">Maklumat disediakan sebagai panduan lokasi untuk membantu pelajar baharu.</p>
+    </section>
+
+<!-- KURSUS -->
+    <section id="kursus" class="section" aria-label="Panduan Kursus">
+      <div class="section-header">
+        <button class="back-btn" data-nav="menu" aria-label="Kembali">
+          <i data-lucide="arrow-left"></i>
+        </button>
+        <div>
+          <h2 class="section__title" data-i18n="crs_title">Panduan Kursus</h2>
+          <p class="section__desc" data-i18n="crs_desc">Fakulti & program pengajian serta syarat kemasukan ke UniMAP</p>
+        </div>
+      </div>
+
+      <!-- SYARAT KEMASUKAN (from e-Panduan UPU) -->
+      <div class="subsection">
+        <h3 class="subsection__title" data-i18n="crs_requirements_title">Syarat Kemasukan</h3>
+        <p class="subsection__desc" data-i18n="crs_requirements_desc">Kategori calon yang layak memohon program di UniMAP melalui UPUOnline</p>
+
+        <div class="requirements-grid">
+          <div class="requirement-card" data-color="blue">
+            <button class="requirement-card__toggle" aria-expanded="false" aria-label="Toggled">
+              <div class="requirement-card__header">
+                <div class="requirement-card__icon"><i data-lucide="graduation-cap"></i></div>
+                <h4 class="requirement-card__title" data-i18n="crs_req_spm_title">LEPASAN SPM</h4>
+              </div>
+              <i data-lucide="chevron-down" class="requirement-card__chevron"></i>
+            </button>
+            <div class="requirement-card__body">
+              <div class="requirement-card__group">
+                <div class="requirement-card__cat">
+                  <span class="cat-badge" data-i18n="crs_req_spm_a">Kategori A</span>
+                  <span data-i18n="crs_req_spm_a_desc">SPM Tahun Semasa</span>
+                </div>
+                <div class="requirement-card__cat">
+                  <span class="cat-badge" data-i18n="crs_req_spm_b">Kategori B</span>
+                  <span data-i18n="crs_req_spm_b_desc">SPM Bukan Tahun Semasa</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="requirement-card" data-color="purple">
+            <button class="requirement-card__toggle" aria-expanded="false" aria-label="Toggled">
+              <div class="requirement-card__header">
+                <div class="requirement-card__icon"><i data-lucide="book-open"></i></div>
+                <h4 class="requirement-card__title" data-i18n="crs_req_stpm_title">LEPASAN STPM / SETARAF</h4>
+              </div>
+              <i data-lucide="chevron-down" class="requirement-card__chevron"></i>
+            </button>
+            <div class="requirement-card__body">
+
+              <!-- STPM / STAM -->
+              <div class="requirement-card__group">
+                <div class="requirement-card__group-label">
+                  <i data-lucide="book-text"></i>
+                  <span>STPM / STAM</span>
+                </div>
+                <div class="requirement-card__cat">
+                  <span class="cat-badge" data-i18n="crs_req_stpm_s">Kategori S</span>
+                  <span data-i18n="crs_req_stpm_s_desc">STPM Tahun Semasa (Sains)</span>
+                </div>
+                <div class="requirement-card__cat">
+                  <span class="cat-badge" data-i18n="crs_req_stpm_a">Kategori A</span>
+                  <span data-i18n="crs_req_stpm_a_desc">STPM Tahun Semasa (Sastera)</span>
+                </div>
+                <div class="requirement-card__cat">
+                  <span class="cat-badge" data-i18n="crs_req_stpm_t">Kategori T</span>
+                  <span data-i18n="crs_req_stpm_t_desc">STAM Tahun Semasa</span>
+                </div>
+              </div>
+
+              <!-- Matrikulasi / Asasi -->
+              <div class="requirement-card__group">
+                <div class="requirement-card__group-label">
+                  <i data-lucide="layers"></i>
+                  <span data-i18n="crs_req_matrik_title">Matrikulasi / Asasi</span>
+                </div>
+                <div class="requirement-card__cat">
+                  <span class="cat-badge">Kategori N</span>
+                  <span data-i18n="crs_req_matrik_n">Matrikulasi / Asasi Sains / Sains Komputer</span>
+                </div>
+                <div class="requirement-card__cat">
+                  <span class="cat-badge">Kategori P</span>
+                  <span data-i18n="crs_req_matrik_p">Matrikulasi Perakaunan</span>
+                </div>
+                <div class="requirement-card__cat">
+                  <span class="cat-badge">Kategori M</span>
+                  <span data-i18n="crs_req_matrik_m">Asasi Sains Sosial</span>
+                </div>
+                <div class="requirement-card__cat">
+                  <span class="cat-badge">Kategori K</span>
+                  <span data-i18n="crs_req_matrik_k">Asasi Kejuruteraan</span>
+                </div>
+                <div class="requirement-card__cat">
+                  <span class="cat-badge">Kategori J</span>
+                  <span data-i18n="crs_req_matrik_j">Matrikulasi Kejuruteraan</span>
+                </div>
+                <div class="requirement-card__cat">
+                  <span class="cat-badge">Kategori V</span>
+                  <span data-i18n="crs_req_matrik_v">Asasi TVET Politeknik</span>
+                </div>
+                <div class="requirement-card__cat">
+                  <span class="cat-badge">Kategori L</span>
+                  <span data-i18n="crs_req_matrik_l">TESL</span>
+                </div>
+                <div class="requirement-card__cat">
+                  <span class="cat-badge">Kategori U</span>
+                  <span data-i18n="crs_req_matrik_u">Undang-undang</span>
+                </div>
+              </div>
+
+              <!-- Diploma / Setaraf -->
+              <div class="requirement-card__group">
+                <div class="requirement-card__group-label">
+                  <i data-lucide="award"></i>
+                  <span data-i18n="crs_req_diploma_title">Diploma / Setaraf</span>
+                </div>
+                <div class="requirement-card__cat">
+                  <span class="cat-badge">Kategori G1</span>
+                  <span data-i18n="crs_req_diploma_g1">Diploma Universiti Awam</span>
+                </div>
+                <div class="requirement-card__cat">
+                  <span class="cat-badge">Kategori H</span>
+                  <span data-i18n="crs_req_diploma_h">Diploma Politeknik / Kolej Komuniti (Berkaitan)</span>
+                </div>
+                <div class="requirement-card__cat">
+                  <span class="cat-badge">Kategori R</span>
+                  <span data-i18n="crs_req_diploma_r">Diploma Politeknik / Kolej Komuniti (Bidang Sama)</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <div class="info-card info-card--compact">
+          <i data-lucide="external-link" class="info-card__icon"></i>
+          <p data-i18n="crs_req_note">Rujuk <strong>e-Panduan UPUOnline</strong> di <a href="https://online.mohe.gov.my/epanduan/kategoriCalon" target="_blank" rel="noopener">online.mohe.gov.my/epanduan</a> untuk senarai lengkap dan terkini.</p>
+        </div>
+      </div>
+
+      <!-- SENARAI FAKULTI & PROGRAM -->
+      <div class="subsection">
+        <h3 class="subsection__title" data-i18n="crs_faculties_title">Fakulti & Program Pengajian</h3>
+        <p class="subsection__desc" data-i18n="crs_faculties_desc">Senarai fakulti dan program pengajian di semua peringkat yang ditawarkan di UniMAP</p>
+
+        <div class="faculty-list">
+          <!-- FKTA - Civil Engineering & Technology -->
+          <div class="faculty-card" data-color="amber">
+            <button class="faculty-card__toggle" aria-expanded="false" aria-label="Toggled">
+              <div class="faculty-card__header">
+                <div class="faculty-card__icon"><i data-lucide="hard-hat"></i></div>
+                <div>
+                  <h3 class="faculty-card__title">FKTA</h3>
+                  <p class="faculty-card__name" data-i18n="crs_fkta">Fakulti Kejuruteraan Teknologi Awam</p>
+                </div>
+              </div>
+              <i data-lucide="chevron-down" class="faculty-card__chevron"></i>
+            </button>
+            <div class="faculty-card__programs">
+              <div class="faculty-card__level">
+                <span class="faculty-card__level-label"><i data-lucide="book-text"></i> <span data-i18n="crs_level_diploma">Diploma</span></span>
+                <div class="faculty-card__level-tags">
+                  <span class="tag" data-i18n="crs_fkta_d1">Kejuruteraan Alam Sekitar</span>
+                </div>
+              </div>
+              <div class="faculty-card__level">
+                <span class="faculty-card__level-label"><i data-lucide="graduation-cap"></i> <span data-i18n="crs_level_bachelor">Ijazah Sarjana Muda</span></span>
+                <div class="faculty-card__level-tags">
+                  <span class="tag" data-i18n="crs_fkta_1">Kejuruteraan Awam</span>
+                  <span class="tag" data-i18n="crs_fkta_2">Kejuruteraan Alam Sekitar</span>
+                  <span class="tag" data-i18n="crs_fkta_3">Teknologi Kejuruteraan Awam (Pembinaan)</span>
+                  <span class="tag" data-i18n="crs_fkta_4">Teknologi Binaan Bangunan</span>
+                </div>
+              </div>
+            </div>
+            </button>
+          </div>
+
+<!-- FKTen - Electronic Engineering & Technology -->
+          <div class="faculty-card" data-color="blue">
+            <button class="faculty-card__toggle" aria-expanded="false" aria-label="Toggled">
+              <div class="faculty-card__header">
+                <div class="faculty-card__icon"><i data-lucide="zap"></i></div>
+                <div>
+                  <h3 class="faculty-card__title">FKTen</h3>
+                  <p class="faculty-card__name" data-i18n="crs_fkten">Fakulti Kejuruteraan Teknologi Elektronik</p>
+                </div>
+              </div>
+              <i data-lucide="chevron-down" class="faculty-card__chevron"></i>
+            </button>
+            <div class="faculty-card__programs">
+              <div class="faculty-card__level">
+                <span class="faculty-card__level-label"><i data-lucide="book-text"></i> <span data-i18n="crs_level_diploma">Diploma</span></span>
+                <div class="faculty-card__level-tags">
+                  <span class="tag" data-i18n="crs_fkten_d1">Kejuruteraan Elektronik</span>
+                </div>
+              </div>
+              <div class="faculty-card__level">
+                <span class="faculty-card__level-label"><i data-lucide="graduation-cap"></i> <span data-i18n="crs_level_bachelor">Ijazah Sarjana Muda</span></span>
+                <div class="faculty-card__level-tags">
+                  <span class="tag" data-i18n="crs_fkten_1">Kejuruteraan Mikroelektronik</span>
+                  <span class="tag" data-i18n="crs_fkten_2">Kejuruteraan Elektronik Biomedik</span>
+                  <span class="tag" data-i18n="crs_fkten_3">Kejuruteraan Elektronik</span>
+                  <span class="tag" data-i18n="crs_fkten_4">Teknologi Automasi Elektronik Industri</span>
+                  <span class="tag" data-i18n="crs_fkten_5">Teknologi Kejuruteraan Elektronik (Sistem Elektronik)</span>
+                  <span class="tag" data-i18n="crs_fkten_6">Teknologi Kejuruteraan Elektronik (Reka Bentuk Telekomunikasi)</span>
+                </div>
+              </div>
+            </div>
+            </button>
+          </div>
+
+          <!-- FKTe - Electrical Engineering & Technology -->
+          <div class="faculty-card" data-color="indigo">
+            <button class="faculty-card__toggle" aria-expanded="false" aria-label="Toggled">
+              <div class="faculty-card__header">
+                <div class="faculty-card__icon"><i data-lucide="circuit-board"></i></div>
+                <div>
+                  <h3 class="faculty-card__title">FKTe</h3>
+                  <p class="faculty-card__name" data-i18n="crs_fkte">Fakulti Kejuruteraan Teknologi Elektrik</p>
+                </div>
+              </div>
+              <i data-lucide="chevron-down" class="faculty-card__chevron"></i>
+            </button>
+            <div class="faculty-card__programs">
+              <div class="faculty-card__level">
+                <span class="faculty-card__level-label"><i data-lucide="book-text"></i> <span data-i18n="crs_level_diploma">Diploma</span></span>
+                <div class="faculty-card__level-tags">
+                  <span class="tag" data-i18n="crs_fkte_d1">Kejuruteraan Elektrik</span>
+                  <span class="tag" data-i18n="crs_fkte_d2">Kejuruteraan Mekatronik</span>
+                </div>
+              </div>
+              <div class="faculty-card__level">
+                <span class="faculty-card__level-label"><i data-lucide="graduation-cap"></i> <span data-i18n="crs_level_bachelor">Ijazah Sarjana Muda</span></span>
+                <div class="faculty-card__level-tags">
+                  <span class="tag" data-i18n="crs_fkte_1">Kejuruteraan Elektrik</span>
+                  <span class="tag" data-i18n="crs_fkte_2">Kejuruteraan Mekatronik</span>
+                  <span class="tag" data-i18n="crs_fkte_3">Teknologi Kejuruteraan Elektrik (Robotik & Automasi)</span>
+                  <span class="tag" data-i18n="crs_fkte_4">Teknologi Penyelenggaraan Sistem Elektrik</span>
+                  <span class="tag" data-i18n="crs_fkte_5">Teknologi Kejuruteraan Elektrik (Kuasa Industri)</span>
+                </div>
+              </div>
+            </div>
+            </button>
+          </div>
+
+          <!-- FKTK - Chemical Engineering & Technology -->
+          <div class="faculty-card" data-color="green">
+            <button class="faculty-card__toggle" aria-expanded="false" aria-label="Toggled">
+              <div class="faculty-card__header">
+                <div class="faculty-card__icon"><i data-lucide="flask-conical"></i></div>
+                <div>
+                  <h3 class="faculty-card__title">FKTK</h3>
+                  <p class="faculty-card__name" data-i18n="crs_fktk">Fakulti Kejuruteraan Teknologi Kimia</p>
+                </div>
+              </div>
+              <i data-lucide="chevron-down" class="faculty-card__chevron"></i>
+            </button>
+            <div class="faculty-card__programs">
+              <div class="faculty-card__level">
+                <span class="faculty-card__level-label"><i data-lucide="book-text"></i> <span data-i18n="crs_level_diploma">Diploma</span></span>
+                <div class="faculty-card__level-tags">
+                  <span class="tag" data-i18n="crs_fktk_d1">Kejuruteraan Bahan</span>
+                  <span class="tag" data-i18n="crs_fktk_d2">Teknologi Kejuruteraan Kimia</span>
+                  <span class="tag" data-i18n="crs_fktk_d3">Teknologi Kejuruteraan Polimer</span>
+                </div>
+              </div>
+              <div class="faculty-card__level">
+                <span class="faculty-card__level-label"><i data-lucide="graduation-cap"></i> <span data-i18n="crs_level_bachelor">Ijazah Sarjana Muda</span></span>
+                <div class="faculty-card__level-tags">
+                  <span class="tag" data-i18n="crs_fktk_1">Kejuruteraan Kimia</span>
+                  <span class="tag" data-i18n="crs_fktk_2">Kejuruteraan Bahan</span>
+                  <span class="tag" data-i18n="crs_fktk_3">Kejuruteraan Polimer</span>
+                  <span class="tag" data-i18n="crs_fktk_4">Teknologi Kejuruteraan Kimia (Bioteknologi Industri)</span>
+                  <span class="tag" data-i18n="crs_fktk_5">Teknologi Kejuruteraan Kimia (Teknologi Makanan)</span>
+                  <span class="tag" data-i18n="crs_fktk_6">Teknologi Kejuruteraan Kimia (Proses Kimia Industri)</span>
+                </div>
+              </div>
+            </div>
+            </button>
+          </div>
+
+          <!-- FKTm - Mechanical Engineering & Technology -->
+          <div class="faculty-card" data-color="red">
+            <button class="faculty-card__toggle" aria-expanded="false" aria-label="Toggled">
+              <div class="faculty-card__header">
+                <div class="faculty-card__icon"><i data-lucide="cog"></i></div>
+                <div>
+                  <h3 class="faculty-card__title">FKTm</h3>
+                  <p class="faculty-card__name" data-i18n="crs_fktm">Fakulti Kejuruteraan Teknologi Mekanikal</p>
+                </div>
+              </div>
+              <i data-lucide="chevron-down" class="faculty-card__chevron"></i>
+            </button>
+            <div class="faculty-card__programs">
+              <div class="faculty-card__level">
+                <span class="faculty-card__level-label"><i data-lucide="book-text"></i> <span data-i18n="crs_level_diploma">Diploma</span></span>
+                <div class="faculty-card__level-tags">
+                  <span class="tag" data-i18n="crs_fktm_d1">Kejuruteraan Pembuatan</span>
+                  <span class="tag" data-i18n="crs_fktm_d2">Teknologi Kejuruteraan Mekanikal</span>
+                </div>
+              </div>
+              <div class="faculty-card__level">
+                <span class="faculty-card__level-label"><i data-lucide="graduation-cap"></i> <span data-i18n="crs_level_bachelor">Ijazah Sarjana Muda</span></span>
+                <div class="faculty-card__level-tags">
+                  <span class="tag" data-i18n="crs_fktm_1">Kejuruteraan Mekanikal</span>
+                  <span class="tag" data-i18n="crs_fktm_2">Kejuruteraan Pembuatan</span>
+                  <span class="tag" data-i18n="crs_fktm_3">Kejuruteraan Pertanian</span>
+                  <span class="tag" data-i18n="crs_fktm_4">Teknologi Automotif</span>
+                  <span class="tag" data-i18n="crs_fktm_5">Teknologi Kimpalan</span>
+                  <span class="tag" data-i18n="crs_fktm_6">Teknologi Pemesinan Industri</span>
+                  <span class="tag" data-i18n="crs_fktm_7">Teknologi Kejuruteraan Mekanikal (Reka Bentuk Produk)</span>
+                  <span class="tag" data-i18n="crs_fktm_8">Teknologi Kejuruteraan Mekanikal (Pemprosesan Bahan)</span>
+                </div>
+              </div>
+            </div>
+            </button>
+          </div>
+
+          <!-- FPK - Business & Communication -->
+          <div class="faculty-card" data-color="emerald">
+            <button class="faculty-card__toggle" aria-expanded="false" aria-label="Toggled">
+              <div class="faculty-card__header">
+                <div class="faculty-card__icon"><i data-lucide="briefcase"></i></div>
+                <div>
+                  <h3 class="faculty-card__title">FPK</h3>
+                  <p class="faculty-card__name" data-i18n="crs_fpk">Fakulti Perniagaan dan Komunikasi</p>
+                </div>
+              </div>
+              <i data-lucide="chevron-down" class="faculty-card__chevron"></i>
+            </button>
+            <div class="faculty-card__programs">
+              <div class="faculty-card__level">
+                <span class="faculty-card__level-label"><i data-lucide="graduation-cap"></i> <span data-i18n="crs_level_bachelor">Ijazah Sarjana Muda</span></span>
+                <div class="faculty-card__level-tags">
+                  <span class="tag" data-i18n="crs_fpk_1">Komunikasi Media Baharu</span>
+                  <span class="tag" data-i18n="crs_fpk_2">Perniagaan Antarabangsa</span>
+                  <span class="tag" data-i18n="crs_fpk_3">Keusahawanan Kejuruteraan</span>
+                  <span class="tag" data-i18n="crs_fpk_4">Teknologi Media Interaktif</span>
+                </div>
+              </div>
+            </div>
+            </button>
+          </div>
+
+          <!-- FKC - Intelligent Computing -->
+          <div class="faculty-card" data-color="purple">
+            <button class="faculty-card__toggle" aria-expanded="false" aria-label="Toggled">
+              <div class="faculty-card__header">
+                <div class="faculty-card__icon"><i data-lucide="cpu"></i></div>
+                <div>
+                  <h3 class="faculty-card__title">FKC</h3>
+                  <p class="faculty-card__name" data-i18n="crs_fkc">Fakulti Komputeran Pintar</p>
+                </div>
+              </div>
+              <i data-lucide="chevron-down" class="faculty-card__chevron"></i>
+            </button>
+            <div class="faculty-card__programs">
+              <div class="faculty-card__level">
+                <span class="faculty-card__level-label"><i data-lucide="book-text"></i> <span data-i18n="crs_level_diploma">Diploma</span></span>
+                <div class="faculty-card__level-tags">
+                  <span class="tag" data-i18n="crs_fkc_d1">Kejuruteraan Komputer</span>
+                </div>
+              </div>
+              <div class="faculty-card__level">
+                <span class="faculty-card__level-label"><i data-lucide="graduation-cap"></i> <span data-i18n="crs_level_bachelor">Ijazah Sarjana Muda</span></span>
+                <div class="faculty-card__level-tags">
+                  <span class="tag" data-i18n="crs_fkc_1">Sains Data (Kepintaran Buatan)</span>
+                  <span class="tag" data-i18n="crs_fkc_2">Kejuruteraan Komputer</span>
+                </div>
+              </div>
+            </div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <i data-lucide="info" class="info-card__icon"></i>
+        <p data-i18n="crs_note">Untuk maklumat terkini mengenai kursus, kredit, dan yuran, sila layari <a href="https://www.unimap.edu.my/index.php/ms/" target="_blank" rel="noopener">portal UniMAP</a>.</p>
+      </div>
+    </section>
+
+    <!-- KEWANGAN -->
+    <section id="kewangan" class="section" aria-label="Tips Kewangan">
+      <div class="section-header">
+        <button class="back-btn" data-nav="menu" aria-label="Kembali">
+          <i data-lucide="arrow-left"></i>
+        </button>
+        <div>
+          <h2 class="section__title" data-i18n="fin_title">Tips Kewangan</h2>
+          <p class="section__desc" data-i18n="fin_desc">Rancang dan urus perbelanjaan bulanan anda dengan bijak</p>
+        </div>
+      </div>
+
+      <div class="budget-card">
+        <h3 class="budget-card__title">
+          <i data-lucide="calculator"></i>
+          <span data-i18n="fin_calc_title">Kalkulator Bajet</span>
+        </h3>
+
+        <div class="form-group">
+          <label for="income" data-i18n="fin_income">Pendapatan (RM)</label>
+          <div class="input-wrap">
+            <span class="input-prefix">RM</span>
+            <input type="number" id="income" min="0" placeholder="1000" class="form-input">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="food" data-i18n="fin_food">Makan (RM)</label>
+          <div class="input-wrap">
+            <span class="input-prefix">RM</span>
+            <input type="number" id="food" min="0" placeholder="300" class="form-input">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="transport" data-i18n="fin_transport">Transport (RM)</label>
+          <div class="input-wrap">
+            <span class="input-prefix">RM</span>
+            <input type="number" id="transport" min="0" placeholder="100" class="form-input">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="other" data-i18n="fin_other">Lain-lain (RM)</label>
+          <div class="input-wrap">
+            <span class="input-prefix">RM</span>
+            <input type="number" id="other" min="0" placeholder="150" class="form-input">
+          </div>
+        </div>
+
+        <!-- BUDGET BAR CHART -->
+        <div class="budget-chart" id="budgetChart" hidden>
+          <div class="budget-chart__bar budget-chart__bar--food" id="barFood">
+            <span class="budget-chart__label" data-i18n="fin_food_lbl">Makan</span>
+          </div>
+          <div class="budget-chart__bar budget-chart__bar--transport" id="barTransport">
+            <span class="budget-chart__label" data-i18n="fin_transport_lbl">Transport</span>
+          </div>
+          <div class="budget-chart__bar budget-chart__bar--other" id="barOther">
+            <span class="budget-chart__label" data-i18n="fin_other_lbl">Lain-lain</span>
+          </div>
+          <div class="budget-chart__bar budget-chart__bar--balance" id="barBalance">
+            <span class="budget-chart__label" data-i18n="fin_balance_lbl">Baki</span>
+          </div>
+        </div>
+
+        <div class="budget-actions">
+          <button class="btn btn--primary" id="calcBudgetBtn">
+            <i data-lucide="calculator"></i>
+            <span data-i18n="btn_calc">Kira Bajet</span>
+          </button>
+          <button class="btn btn--ghost" id="loadHistoryBtn">
+            <i data-lucide="history"></i>
+            <span data-i18n="btn_history">History</span>
+          </button>
+          <button class="btn btn--ghost btn--danger-text" id="clearHistoryBtn">
+            <i data-lucide="trash-2"></i>
+            <span data-i18n="btn_clear">Clear</span>
+          </button>
+        </div>
+
+        <div id="budgetResult" class="budget-result" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section" aria-label="Soalan Lazim">
+      <div class="section-header">
+        <button class="back-btn" data-nav="menu" aria-label="Kembali">
+          <i data-lucide="arrow-left"></i>
+        </button>
+        <div>
+          <h2 class="section__title" data-i18n="faq_title">FAQ</h2>
+          <p class="section__desc" data-i18n="faq_desc">Soalan lazim pelajar baharu</p>
+        </div>
+      </div>
+
+      <div class="search-input-wrap">
+        <i data-lucide="search" class="search-input-wrap__icon"></i>
+        <input type="search" id="faqSearch" class="form-input form-input--pill" placeholder="Cari soalan..." data-i18n-placeholder="faq_search" aria-label="Cari soalan FAQ">
+      </div>
+
+      <div id="faqList" class="faq-list" role="list" aria-label="Senarai soalan lazim">
+        <div class="faq-item" >
+          <button class="faq-question" aria-expanded="false">
+            <span data-i18n="faq_q1">Macam mana nak tengok jadual kelas?</span>
+            <i data-lucide="chevron-down" class="faq-chevron"></i>
+          </button>
+          <div class="faq-answer" role="region" hidden data-i18n="faq_a1">
+            Anda boleh semak melalui portal pelajar UniMAP di <strong>studentportal.unimap.edu.my</strong> atau sistem e-learning UniMAP.
+          </div>
+        </div>
+
+        <div class="faq-item" >
+          <button class="faq-question" aria-expanded="false">
+            <span data-i18n="faq_q2">Kolej jauh ke dari kelas?</span>
+            <i data-lucide="chevron-down" class="faq-chevron"></i>
+          </button>
+          <div class="faq-answer" role="region" hidden data-i18n="faq_a2">
+            Bergantung lokasi kolej dan fakulti anda. Gunakan peta dalam sistem ini untuk navigasi. Kebanyakan kolej dalam jarak 5-15 minit dengan kenderaan.
+          </div>
+        </div>
+
+        <div class="faq-item" >
+          <button class="faq-question" aria-expanded="false">
+            <span data-i18n="faq_q3">Macam mana nak jimat duit?</span>
+            <i data-lucide="chevron-down" class="faq-chevron"></i>
+          </button>
+          <div class="faq-answer" role="region" hidden data-i18n="faq_a3">
+            Gunakan kalkulator bajet dalam app ini, masak sendiri bila boleh, dan manfaatkan diskaun pelajar. Elakkan beli barang yang tak perlu pada awal semester.
+          </div>
+        </div>
+
+        <div class="faq-item" >
+          <button class="faq-question" aria-expanded="false">
+            <span data-i18n="faq_q4">Macam mana nak connect WiFi kampus?</span>
+            <i data-lucide="chevron-down" class="faq-chevron"></i>
+          </button>
+          <div class="faq-answer" role="region" hidden data-i18n="faq_a4">
+            Pilih rangkaian <strong>UniMAP-WiFi</strong> dan log masuk menggunakan ID pelajar dan kata laluan portal anda. Jika ada masalah, hubungi Pusat ICT UniMAP.
+          </div>
+        </div>
+
+        <div class="faq-item" >
+          <button class="faq-question" aria-expanded="false">
+            <span data-i18n="faq_q5">Bila tarikh pendaftaran kursus?</span>
+            <i data-lucide="chevron-down" class="faq-chevron"></i>
+          </button>
+          <div class="faq-answer" role="region" hidden data-i18n="faq_a5">
+            Pendaftaran kursus biasanya dibuka 1-2 minggu sebelum semester bermula. Semak tarikh tepat di portal pelajar atau notis dari fakulti anda.
+          </div>
+        </div>
+
+        <div class="faq-item" >
+          <button class="faq-question" aria-expanded="false">
+            <span data-i18n="faq_q6">Boleh bawa kereta ke kampus?</span>
+            <i data-lucide="chevron-down" class="faq-chevron"></i>
+          </button>
+          <div class="faq-answer" role="region" hidden data-i18n="faq_a6">
+            Ya, tetapi anda perlu mendaftar kenderaan dan mendapatkan pelekat parkir dari Jabatan Keselamatan UniMAP. Pelajar tahun 1 mungkin ada sekatan tertentu.
+          </div>
+        </div>
+
+        <div class="faq-item" >
+          <button class="faq-question" aria-expanded="false">
+            <span data-i18n="faq_q7">Apa buat kalau sakit?</span>
+            <i data-lucide="chevron-down" class="faq-chevron"></i>
+          </button>
+          <div class="faq-answer" role="region" hidden data-i18n="faq_a7">
+            Pergi ke Pusat Kesihatan UniMAP (waktu pejabat). Rawatan asas percuma untuk pelajar. Untuk kecemasan di luar waktu, pergi ke Hospital Tuanku Fauziah, Kangar.
+          </div>
+        </div>
+
+        <div class="faq-item" >
+          <button class="faq-question" aria-expanded="false">
+            <span data-i18n="faq_q8">Perpustakaan buka sampai pukul berapa?</span>
+            <i data-lucide="chevron-down" class="faq-chevron"></i>
+          </button>
+          <div class="faq-answer" role="region" hidden data-i18n="faq_a8">
+            Perpustakaan UniMAP biasanya buka dari 8:00 pagi hingga 10:00 malam (Ahad-Khamis). Waktu mungkin berbeza semasa cuti semester dan peperiksaan.
+          </div>
+        </div>
+
+        <div class="faq-item" >
+          <button class="faq-question" aria-expanded="false">
+            <span data-i18n="faq_q9">Macam mana nak mohon biasiswa/pinjaman?</span>
+            <i data-lucide="chevron-down" class="faq-chevron"></i>
+          </button>
+          <div class="faq-answer" role="region" hidden data-i18n="faq_a9">
+            Mohon PTPTN melalui <strong>ptptn.gov.my</strong>. Untuk biasiswa lain (JPA, Yayasan Negeri, dll.), semak di Jabatan Hal Ehwal Pelajar atau portal masing-masing.
+          </div>
+        </div>
+
+        <div class="faq-item" >
+          <button class="faq-question" aria-expanded="false">
+            <span data-i18n="faq_q10">Ada gym atau kemudahan sukan?</span>
+            <i data-lucide="chevron-down" class="faq-chevron"></i>
+          </button>
+          <div class="faq-answer" role="region" hidden data-i18n="faq_a10">
+            Ya! Kompleks Sukan Syed Sirajuddin Areeb Putra menyediakan gym, kolam renang, gelanggang badminton, futsal, dan banyak lagi. Bawa kad pelajar untuk akses.
+          </div>
+        </div>
+
+        <div class="faq-item" >
+          <button class="faq-question" aria-expanded="false">
+            <span data-i18n="faq_q11">Mana tempat beli barang keperluan?</span>
+            <i data-lucide="chevron-down" class="faq-chevron"></i>
+          </button>
+          <div class="faq-answer" role="region" hidden data-i18n="faq_a11">
+            Terdapat kedai runcit berhampiran kolej. Untuk membeli-belah lebih besar, pergi ke Kangar (10-15 minit), ada Mydin, Billion, dan Giant.
+          </div>
+        </div>
+
+        <div class="faq-item" >
+          <button class="faq-question" aria-expanded="false">
+            <span data-i18n="faq_q12">Macam mana nak join persatuan/kelab?</span>
+            <i data-lucide="chevron-down" class="faq-chevron"></i>
+          </button>
+          <div class="faq-answer" role="region" hidden data-i18n="faq_a12">
+            Semasa Minggu Orientasi, akan ada pameran kelab dan persatuan. Anda juga boleh mendaftar melalui Jabatan Hal Ehwal Pelajar atau terus hubungi kelab yang diminati.
+          </div>
+        </div>
+      </div>
+
+      <p class="faq-no-results" id="faqNoResults" hidden data-i18n="faq_no_results">Tiada soalan yang sepadan.</p>
+    </section>
+
+    <!-- FOOD GUIDE -->
+    <section id="makanan" class="section" aria-label="Panduan Makanan">
+      <div class="section-header">
+        <button class="back-btn" data-nav="menu" aria-label="Kembali">
+          <i data-lucide="arrow-left"></i>
+        </button>
+        <div>
+          <h2 class="section__title" data-i18n="food_title">Panduan Makanan</h2>
+          <p class="section__desc" data-i18n="food_desc">Pilihan makanan di sekitar kampus UniMAP</p>
+        </div>
+      </div>
+
+      <div class="food-tabs">
+        <button class="food-tab-btn food-tab-btn--active" data-food-tab="cafeteria" aria-selected="true">
+          <i data-lucide="coffee"></i>
+          <span data-i18n="food_tab_cafeteria">Kafeteria</span>
+        </button>
+        <button class="food-tab-btn" data-food-tab="nearby" aria-selected="false">
+          <i data-lucide="store"></i>
+          <span data-i18n="food_tab_nearby">Kedai Berdekatan</span>
+        </button>
+        <button class="food-tab-btn" data-food-tab="delivery" aria-selected="false">
+          <i data-lucide="truck"></i>
+          <span data-i18n="food_tab_delivery">Penghantaran</span>
+        </button>
+      </div>
+
+      <!-- Cafeteria Tab -->
+      <div class="food-tab-content food-tab-content--active" id="food-tab-cafeteria">
+        <div class="food-list">
+          <!-- Content rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Nearby Tab -->
+      <div class="food-tab-content" id="food-tab-nearby">
+        <div class="food-list">
+          <!-- Content rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Delivery Tab -->
+      <div class="food-tab-content" id="food-tab-delivery">
+        <div class="delivery-list">
+          <!-- Content rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Budget Tips -->
+      <div class="food-budget-card">
+        <h3><i data-lucide="piggy-bank"></i> <span data-i18n="food_budget_tip">Tips Bajet Makanan</span></h3>
+        <ul>
+          <li data-i18n="food_budget_cheap">RM 5 ke bawah: Kafeteria kolej / Roti canai</li>
+          <li data-i18n="food_budget_medium">RM 5 hingga RM 15: Kafeteria utama / Warung</li>
+          <li data-i18n="food_budget_high">RM 15+: Kedai makan luar / penghantaran makanan</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SERVICES DIRECTORY -->
+    <section id="perkhidmatan" class="section" aria-label="Direktori Perkhidmatan">
+      <div class="section-header">
+        <button class="back-btn" data-nav="menu" aria-label="Kembali">
+          <i data-lucide="arrow-left"></i>
+        </button>
+        <div>
+          <h2 class="section__title" data-i18n="srv_title">Direktori Perkhidmatan</h2>
+          <p class="section__desc" data-i18n="srv_desc">Nombor dan lokasi perkhidmatan universiti</p>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <i data-lucide="search"></i>
+        <input 
+          type="text" 
+          id="servicesSearch"
+          data-i18n-placeholder="srv_search_placeholder"
+          placeholder="Cari perkhidmatan..."
+        >
+      </div>
+
+      <div class="services-dir-list">
+        <!-- Content rendered by JS -->
+      </div>
+
+      <p class="faq-no-results" id="servicesNoResults" hidden data-i18n="srv_no_results">Tiada perkhidmatan yang sepadan.</p>
+    </section>
+
+    <!-- CHATBOT -->
+    <section id="chatbot" class="section" aria-label="UniMate">
+      <div class="section-header">
+        <button class="back-btn" data-nav="menu" aria-label="Kembali">
+          <i data-lucide="arrow-left"></i>
+        </button>
+        <div>
+          <h2 class="section__title" data-i18n="bot_title">UniMate</h2>
+          <p class="section__desc" data-i18n="bot_desc">Dapatkan jawapan pantas tentang kehidupan kampus UniMAP</p>
+        </div>
+      </div>
+
+      <div class="chat-container">
+        <div class="chat-messages" id="chatbox">
+          <div class="chat-msg chat-msg--bot">
+            <div class="chat-bubble chat-welcome">
+              <div class="chat-welcome__header">
+                <div class="chat-welcome__avatar">
+                  <div class="chat-welcome__avatar-glow"></div>
+                  <i data-lucide="bot"></i>
+                </div>
+                <div class="chat-welcome__meta">
+                  <strong data-i18n="bot_name">UniMate</strong>
+                  <span class="chat-welcome__status" data-i18n="bot_status">Sentiasa sedia membantu</span>
+                </div>
+              </div>
+              <p class="chat-welcome__text" data-i18n="bot_welcome">Hai! Saya UniMate. Tanya je apa-apa berkaitan kampus, fakulti, atau kehidupan di UniMAP!</p>
+              <div class="chat-welcome__suggestions">
+                <span class="chat-welcome__hint" data-i18n="bot_suggestion_hint">Cuba tanya:</span>
+                <button class="chat-chip chat-chip--suggestion" data-query="Di mana kolej saya?" data-i18n-query="bot_chip_college" data-i18n="bot_chip_college">Di mana kolej saya?</button>
+                <button class="chat-chip chat-chip--suggestion" data-query="Cara daftar kursus" data-i18n-query="bot_chip_register_course" data-i18n="bot_chip_register_course">Cara daftar kursus</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-quick-replies" id="quickReplies">
+          <button class="chat-chip" data-query="Apa itu UniMAP?" data-i18n-query="bot_chip_what_unimap" data-i18n="bot_chip_what_unimap">Apa itu UniMAP?</button>
+          <button class="chat-chip" data-query="Tips jimat duit" data-i18n-query="bot_chip_money_tips" data-i18n="bot_chip_money_tips">Tips jimat duit</button>
+          <button class="chat-chip" data-query="WiFi kampus" data-i18n-query="bot_chip_wifi" data-i18n="bot_chip_wifi">WiFi kampus</button>
+          <button class="chat-chip" data-query="Cara daftar kursus" data-i18n-query="bot_chip_register_course" data-i18n="bot_chip_register_course">Cara daftar kursus</button>
+        </div>
+
+        <div class="chat-input-area">
+          <label for="userInput" class="sr-only" data-i18n="bot_input_label">Tulis soalan anda</label>
+          <div class="chat-input-wrap">
+            <input type="text" id="userInput" class="chat-input" placeholder="Tulis soalan di sini..." data-i18n-placeholder="bot_input" autocomplete="off">
+          </div>
+          <button class="chat-send-btn" id="chatSendBtn" aria-label="Hantar" data-i18n-aria-label="bot_send">
+            <div class="chat-send-btn__bg"></div>
+            <i data-lucide="send"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav" role="navigation" aria-label="Navigasi utama">
+    <button class="bottom-nav__item" data-nav="peta">
+      <div class="bottom-nav__icon-wrap">
+        <i data-lucide="map"></i>
+      </div>
+      <span class="bottom-nav__label" data-i18n="nav_map">Peta</span>
+    </button>
+
+    <!-- Center FAB -->
+    <button class="bottom-nav__item bottom-nav__item--center" data-nav="menu" aria-label="Menu Utama">
+      <div class="bottom-nav__fab">
+        <div class="bottom-nav__fab-glow"></div>
+        <i data-lucide="grid-3x3"></i>
+      </div>
+    </button>
+
+    <button class="bottom-nav__item" data-nav="chatbot">
+      <div class="bottom-nav__icon-wrap">
+        <i data-lucide="bot"></i>
+      </div>
+      <span class="bottom-nav__label" data-i18n="nav_bot_short">Bot</span>
+    </button>
+  </nav>
+
+  <!-- Leaflet Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+
+  <!-- SCRIPTS -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <!-- Leaflet Map JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="script.js"></script>
+  <script>
+    // PWA Install Prompt Handler
+    let deferredPrompt;
+    const installBtn = document.getElementById('installBtn');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      // Prevent Chrome 67 and earlier from automatically showing the prompt
+      e.preventDefault();
+      // Store the event for later use
+      deferredPrompt = e;
+      // Show install button if element exists
+      if (installBtn) {
+        installBtn.style.display = 'inline-flex';
+      }
+    });
+
+    // Handle install button click
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          if (outcome === 'accepted') {
+            installBtn.style.display = 'none';
+          }
+          deferredPrompt = null;
+        }
+      });
+    }
+
+    // Handle successful install
+    window.addEventListener('appinstalled', () => {
+      if (installBtn) {
+        installBtn.style.display = 'none';
+      }
+      deferredPrompt = null;
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').then(reg => console.log('SW registered:', reg.scope)).catch(err => console.log('SW registration failed:', err));
+      });
+    }
+  </script>
+</body>
+</html>

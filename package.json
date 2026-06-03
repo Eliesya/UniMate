@@ -1,0 +1,9 @@
+{
+  "name": "unimate",
+  "version": "1.0.0",
+  "private": true,
+  "description": "UniMate - UniMAP new student guide",
+  "scripts": {
+    "build": "echo \"Static site ready\""
+  }
+}
